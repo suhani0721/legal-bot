@@ -51,7 +51,7 @@ def source_lines(sources: list[dict]) -> list[str]:
         where = f"{s.get('act', '')} {s.get('unit', 'Section')} {s.get('section') or ''}".strip()
         heading = f" - {s['heading']}" if s.get("heading") else ""
         page = f", p. {s['page']}" if s.get("page") else ""
-        lines.append(f"[{i}] {where}{heading} ({s.get('book_title', s.get('book', ''))}{page})")
+        lines.append(f"[{s.get('n', i)}] {where}{heading} ({s.get('book_title', s.get('book', ''))}{page})")
     return lines
 
 

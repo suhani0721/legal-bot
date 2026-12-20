@@ -20,7 +20,7 @@ def main() -> int:
     question = " ".join(sys.argv[1:])
     ans = brain.answer(question)
     print("\n" + ans.text)
-    print("\n" + brain.sources_footer(ans.sources))
+    print("\n" + brain.sources_footer(ans.cited))
     print(f"\n(language: {ans.language}, model: {ans.model})")
     return 0
 

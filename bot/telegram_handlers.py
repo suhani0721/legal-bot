@@ -75,7 +75,7 @@ def _remember(ans: brain.Answer) -> str:
 
 
 def _book_page_available(ans: brain.Answer) -> bool:
-    return any(s.get("page") and (config.BOOKS_DIR / (s.get("book") or "")).is_file() for s in ans.sources)
+    return any(s.get("page") and (config.BOOKS_DIR / (s.get("book") or "")).is_file() for s in ans.cited)
 
 
 def _buttons(answer_id: str, ans: brain.Answer) -> InlineKeyboardMarkup:
@@ -256,9 +256,10 @@ async def _ask(update: Update, context: ContextTypes.DEFAULT_TYPE, question: str
     answer_id = _remember(ans)
     ud["history"] = (ud.get("history") or [])[-2:] + [brain.Turn(ans.question, ans.text)]
 
-    footer = html.escape(brain.sources_footer(ans.sources))
+    footer = html.escape(brain.sources_footer(ans.cited))
     body = brain.to_telegram_html(ans.text)
-    full = f"{body}\n\n{footer}\n<i>⚠️ AI research help - verify before relying on it in court.</i>"
+    footer = f"{footer}\n" if footer else ""
+    full = f"{body}\n\n{footer}<i>⚠️ AI research help - verify before relying on it in court.</i>"
     parts = brain.split_message(full)
     for i, part in enumerate(parts):
         markup = _buttons(answer_id, ans) if i == len(parts) - 1 else None
@@ -278,11 +279,11 @@ async def _send_output(context: ContextTypes.DEFAULT_TYPE, msg: Message, kind: s
     try:
         if kind == "docx":
             await context.bot.send_chat_action(chat_id, ChatAction.UPLOAD_DOCUMENT)
-            data = await asyncio.to_thread(files_out.make_docx, ans.question, ans.text, ans.sources)
+            data = await asyncio.to_thread(files_out.make_docx, ans.question, ans.text, ans.cited)
             await msg.reply_document(InputFile(io.BytesIO(data), filename="legal-answer.docx"))
         elif kind == "pdf":
             await context.bot.send_chat_action(chat_id, ChatAction.UPLOAD_DOCUMENT)
-            data = await asyncio.to_thread(files_out.make_pdf, ans.question, ans.text, ans.sources, ans.language)
+            data = await asyncio.to_thread(files_out.make_pdf, ans.question, ans.text, ans.cited, ans.language)
             await msg.reply_document(InputFile(io.BytesIO(data), filename="legal-answer.pdf"))
         elif kind == "voice":
             await context.bot.send_chat_action(chat_id, ChatAction.RECORD_VOICE)
@@ -301,7 +302,7 @@ async def _send_output(context: ContextTypes.DEFAULT_TYPE, msg: Message, kind: s
             png = await asyncio.to_thread(files_out.make_flowchart, title, steps, ans.language)
             await msg.reply_photo(photo=png, caption=title[:1000])
         elif kind == "page":
-            for s in ans.sources:
+            for s in ans.cited:
                 png = await asyncio.to_thread(files_out.source_page_png, s.get("book"), s.get("page"),
                                               s.get("heading"))
                 if png:

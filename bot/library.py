@@ -184,6 +184,23 @@ def find_section_refs(text: str) -> list[dict]:
     return refs[:4]
 
 
+def section_pieces(keys: list[tuple]) -> dict[tuple, list[dict]]:
+    """[(book, unit, section), ...] -> every stored piece of each section, in order (one database call)."""
+    if not keys:
+        return {}
+    resp = (db().table("law_chunks").select(COLUMNS)
+            .in_("book", sorted({k[0] for k in keys}))
+            .in_("section", sorted({k[2] for k in keys}))
+            .order("id").limit(200).execute())
+    wanted = set(keys)
+    out: dict[tuple, list[dict]] = {}
+    for row in resp.data or []:
+        key = (row.get("book"), row.get("unit"), row.get("section"))
+        if key in wanted:
+            out.setdefault(key, []).append(row)
+    return out
+
+
 def lookup_sections(refs: list[dict]) -> list[dict]:
     """Fetch the exact sections the user named."""
     rows: list[dict] = []
