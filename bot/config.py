@@ -55,6 +55,16 @@ ADMIN_IDS = {int(x) for x in _list("ADMIN_TELEGRAM_IDS", "") if x.isdigit()}
 ALLOW_GEMINI_FOR_PRIVATE_FILES = _yes("ALLOW_GEMINI_FOR_PRIVATE_FILES", "no")
 AUTO_VOICE_REPLY = _yes("AUTO_VOICE_REPLY", "yes")  # answer voice notes with a voice note too
 
+# ---------- Web search (when the law books don't cover a question) ----------
+WEB_SEARCH = _yes("WEB_SEARCH", "yes")
+# Groq's built-in browser search works only with these models (free plan, tried in order).
+GROQ_SEARCH_MODELS = _list("GROQ_SEARCH_MODELS", "openai/gpt-oss-20b,openai/gpt-oss-120b")
+TAVILY_API_KEY = _get("TAVILY_API_KEY")  # optional search (free: 1,000 searches a month)
+# Which search to try first. Tavily uses none of Groq's free daily tokens (a Groq search reads whole
+# pages: ~15,000 tokens), so when a Tavily key is set it goes first and Groq's search is the backup.
+WEB_SEARCH_ORDER = _list("WEB_SEARCH_ORDER", "tavily,groq")
+WEB_CACHE_DAYS = int(_get("WEB_CACHE_DAYS", "7") or 7)  # reuse search results for this many days
+
 # ---------- Server (Render) ----------
 # Render fills in RENDER_EXTERNAL_URL by itself. When it is set, the bot runs as a web
 # server (webhook). When it is empty (your laptop), the bot uses "polling".

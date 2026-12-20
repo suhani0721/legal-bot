@@ -41,11 +41,19 @@ Our bot (Python, running on Render)
         photo / scanned PDF → Groq vision model → text
         PDF / Word → text
    2. Detect the language (Hindi, Tamil, Hinglish, ...)
-   3. Find the law: exact sections named ("IPC 302", "धारा 103") +
-      search by meaning + search by words, in Supabase
-   4. Groq AI writes the answer ONLY from those sections, with [1] [2] citations,
+   3. Decide where to look:
+        not a legal question (hi, thanks, everyday questions) → 💬 short general answer
+        legal question → the law books first: exact sections named ("IPC 302", "धारा 103")
+                         + search by meaning + search by words, in Supabase
+        case law / recent changes / an Act not loaded / books have nothing
+                       → 🌐 search trusted legal websites (Groq's free browser search;
+                         or Tavily), official sites first
+   4. Groq AI writes the answer ONLY from those sources, with [1] [2] citations,
       in the advocate's language
-   5. Reply: text + buttons → Word · PDF · Voice · Flowchart · Book page · 👍/👎
+   5. Fact-checker (plain code): quotes, case names, citations and links must really
+      be in the sources - anything else is marked ⚠️ or removed
+   6. Reply: label (📚 / 🌐 / 💬) + text + sources with links
+      + buttons → Word · PDF · Voice · Flowchart · Book page · 👍/👎
 ```
 
 **What each folder/file is:**
@@ -56,6 +64,8 @@ Our bot (Python, running on Render)
 | `bot/telegram_handlers.py` | Everything users see: commands, messages, buttons |
 | `bot/brain.py` | The answering logic and the instructions given to the AI |
 | `bot/ai.py` | Talks to Groq and Gemini (answers, voice-to-text, photo reading, search vectors) |
+| `bot/web.py` | Searches trusted legal websites when the books don't cover a question |
+| `bot/checker.py` | Fact-checker: marks quotes, cases and citations that are not in the sources |
 | `bot/library.py` | Talks to the Supabase database (search, users, daily limits, feedback) |
 | `bot/languages.py` | Language detection, voices and fonts for 14 languages |
 | `bot/files_in.py` | Reads PDFs, Word files and photos sent by users |
@@ -68,6 +78,7 @@ Our bot (Python, running on Render)
 | `fonts/` | Free Noto fonts so PDFs show Hindi, Tamil, Urdu, etc. correctly |
 | `landing/` | Optional one-page website (for Vercel) |
 | `supabase_setup.sql` | Creates the database tables (you paste it into Supabase once) |
+| `supabase_web_search.sql` | Adds the web-search memory table (for databases set up before web search existed) |
 | `Dockerfile` | Recipe Render uses to run the bot |
 | `.env.example` | Template for your secret keys |
 
@@ -254,7 +265,7 @@ python scripts/ingest.py
 
 It creates "embeddings" (the meaning of each section as numbers) using Gemini, then stores everything in Supabase. Each book takes a few minutes. ✅ You will see `✅ stored N pieces` for each book.
 
-If you see `Gemini embedding failed ... 429` — that is the free per-minute limit. Wait 2 minutes and run the same command again: finished books are skipped automatically.
+Progress is saved after every batch. If it stops with `⏸ Stopped: Gemini daily free limit reached`, nothing is lost: run the same command again after the limit resets (around 1:30 PM India time) and it continues where it stopped. Finished books are skipped automatically.
 
 **6.3 Test an answer from the Terminal:**
 
@@ -431,6 +442,43 @@ python scripts/ingest.py
 
 ---
 
+## Part 14 — Web search: case law, recent changes, more Acts
+
+When the law books don't cover a question, the bot searches trusted legal websites and answers only from the pages it found, with links. It goes to the web when the question:
+
+- names a case (*"Arnesh Kumar v. State of Bihar"*) or asks for judgments / case law;
+- asks for something recent (*"latest amendment"*, *"notification 2026"*);
+- is about an Act that is not loaded yet (e.g. *"NI Act 138"* while only BNS is loaded);
+- or the books simply have nothing on it.
+
+Official sites (`*.gov.in`, `*.nic.in`: Supreme Court, India Code, High Courts, e-Gazette) come first, then Indian Kanoon (full text), then legal news (LiveLaw, Bar & Bench) marked **📰 secondary**. Every answer starts with where it came from (📚 / 🌐 / 💬), and the fact-checker marks with ⚠️ any quote, case name or citation it could not find in the sources.
+
+**14.1 Create the web-search memory table** (one time, 1 minute): Supabase → **SQL Editor** → **New query** → paste the whole of `supabase_web_search.sql` → **Run**. (Without it the bot still works; it just searches again every time.)
+
+**14.2 Recommended: add Tavily search** (free, 1,000 searches a month, no card). A Groq web search reads whole pages (about 15,000 words-pieces), which uses up Groq's free daily allowance fast; with a Tavily key the bot searches with Tavily first and keeps Groq for writing answers:
+1. Go to [tavily.com](https://tavily.com) → **Sign up** → copy your API key (starts with `tvly-`).
+2. Put it in `.env` as `TAVILY_API_KEY=tvly-...` **and** in Render → your service → **Environment** → add `TAVILY_API_KEY`.
+
+Without a Tavily key, web search still works with Groq's built-in browser search (it uses your Groq key), just with fewer answers per day.
+
+**14.3 Turn web search off** (books only): set `WEB_SEARCH=no` in `.env` and on Render.
+
+**14.4 Add more Acts** (the more that is in the books, the less the bot needs the web, and book answers are the most reliable). Download each Bare Act PDF from [indiacode.nic.in](https://www.indiacode.nic.in) (search the Act's name → open it → download the PDF), save it in `books/` with **exactly** this file name, then run `python scripts/ingest.py`. They are already described in `books/catalog.json`:
+
+| Save as | Act |
+|---|---|
+| `IPC.pdf` · `CrPC.pdf` · `IEA.pdf` | Old codes, still used in cases from before 1 July 2024 |
+| `Constitution.pdf` · `CPC.pdf` | Constitution of India · Code of Civil Procedure |
+| `NI_Act.pdf` | Negotiable Instruments Act (cheque bounce, s.138) |
+| `Contract_Act.pdf` · `TP_Act.pdf` · `SR_Act.pdf` · `Limitation_Act.pdf` | Contract · Transfer of Property · Specific Relief · Limitation |
+| `HMA.pdf` · `HSA.pdf` · `DV_Act.pdf` · `Dowry_Act.pdf` | Hindu Marriage · Hindu Succession · Domestic Violence · Dowry Prohibition |
+| `POCSO.pdf` · `NDPS.pdf` · `SC_ST_Act.pdf` · `JJ_Act.pdf` | POCSO · NDPS · SC/ST (Atrocities) · Juvenile Justice |
+| `IT_Act.pdf` · `MV_Act.pdf` · `Consumer_Act.pdf` · `RTI_Act.pdf` · `Arbitration_Act.pdf` | IT · Motor Vehicles · Consumer Protection · RTI · Arbitration |
+
+Gemini's free plan embeds about 1,000 pieces a day, so load 1–2 Acts a day; if the limit stops the loader, just run it again the next day. After loading, `git add books && git commit -m "Add books" && git push` so the 📖 Book page button works for them too.
+
+---
+
 ## Free limits — what to expect
 
 Free plans change often. These were the published numbers in December 2026:
@@ -439,13 +487,15 @@ Free plans change often. These were the published numbers in December 2026:
 |---|---|---|
 | Groq chat models (gpt-oss-120b, qwen, gpt-oss-20b) | ~100 requests/day **each** (check: Groq console → Settings → Limits) | ~250–300 answers per day in total; the bot moves to the next model when one runs out |
 | Groq Whisper (voice) | ~100 voice notes/day per model | Two Whisper models → ~200 voice questions/day |
+| Groq browser search (web) | Works on the free plan (tested Dec 2026); counts against the same Groq daily limits | One search reads ~15,000 tokens, so without Tavily expect fewer web answers per day; repeated questions come from the 7-day memory |
+| Tavily (recommended) | 1,000 searches/month | Searches first when its key is set; Groq's search is the backup |
 | Gemini | Embeddings ~1,000 requests/day; Flash answers are only a backup | Plenty for searching; Gemini is never sent users' documents |
 | Render | 750 hours/month, 512 MB memory, sleeps after 15 min | Always on with UptimeRobot; one service only |
 | Supabase | 500 MB database, pauses after 7 days without activity | Thousands of book sections fit; the health check keeps it active |
 
 When every model is out of quota the bot politely says *"The free AI service is busy…"*. If many advocates use it, a paid Groq plan (pay per use, low cost) removes most limits — just change the key.
 
-**Privacy:** typed questions go to Groq (answers) and Google (search). Uploaded documents and photos go only to Groq, are kept in memory for 30 minutes, and are never saved by the bot. Tell your users this — the `/start` message already does.
+**Privacy:** typed questions go to Groq (answers and web search, through Groq's search partner) and Google (search by meaning). For uploaded documents, web search is sent only short topic keywords with no names or personal details. Uploaded documents and photos go only to Groq, are kept in memory for 30 minutes, and are never saved by the bot. Tell your users this — the `/start` message already does.
 
 ---
 
@@ -461,6 +511,8 @@ When every model is out of quota the bot politely says *"The free AI service is 
 | "The free AI service is busy" | Daily free limit reached. Wait (limits reset daily), or lower `DAILY_QUESTION_LIMIT` |
 | `ingest.py` shows 429 / RESOURCE_EXHAUSTED | Free per-minute limit. Wait 2 minutes and run it again |
 | Answers say "the loaded books do not cover it" | The book is missing or wasn't loaded. Check `python scripts/check_setup.py` (library count) and the preview files |
+| "I could not find this… searching legal websites did not work" | The free searches were busy or used up for today. Try again in a few minutes, or add a Tavily key (Part 14.2) |
+| Many ⚠️ marks in an answer | The AI wrote something the sources don't say word-for-word. Check those parts yourself; 👎 the answer so you can review it later |
 | Hindi voice note comes out in Urdu letters | Send `/language` and choose हिन्दी — the bot then tells the speech engine the language |
 | No 🔊 voice for Punjabi, Odia, Assamese | No free voice exists for these yet; text, Word and PDF still work |
 | No 📖 Book page button | The PDF isn't on the server: make sure the book is in `books/` and pushed to GitHub |

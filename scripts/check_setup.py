@@ -102,6 +102,15 @@ def check_supabase() -> None:
         report(True, "Supabase functions exist")
     except Exception as exc:  # noqa: BLE001
         report(False, f"Supabase functions ({str(exc)[:120]})", "Run supabase_setup.sql again in the SQL Editor.")
+    if config.WEB_SEARCH:
+        try:
+            library.db().table("web_cache").select("key").limit(1).execute()
+            report(True, "Web-search memory table exists")
+        except Exception:  # noqa: BLE001
+            print(f"{WARN} Web-search memory table missing - run supabase_web_search.sql in the SQL Editor "
+                  "(README Part 14.1). The bot still works without it.")
+        print(f"{'✅' if config.TAVILY_API_KEY else WARN} Tavily backup search: "
+              f"{'key set' if config.TAVILY_API_KEY else 'no key (optional, README Part 14.2)'}")
 
 
 def check_files() -> None:

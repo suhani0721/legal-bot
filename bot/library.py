@@ -6,9 +6,11 @@ Tables (created by supabase_setup.sql):
   bot_users    - who uses the bot, their language, whether they entered the access code
   usage_daily  - how many questions each user asked today (for the daily limit)
   feedback     - thumbs up / down
+  web_cache    - recent web search results (see web.py)
 """
 import logging
 import re
+import time
 from datetime import datetime, timezone
 
 from supabase import Client, create_client
@@ -130,13 +132,19 @@ def _act_aliases() -> list[tuple[str, str]]:
     return sorted(set(pairs), key=lambda p: -len(p[0]))
 
 
+_NEEDS_CAPS = {"it act"}  # aliases that are also ordinary English words when written in lower case
+
+
 def find_acts(text: str) -> list[str]:
     """Act short codes mentioned in the text, e.g. ['BNS', 'IPC']."""
     low = text.lower()
     taken = [False] * len(low)
     found: list[str] = []
     for alias, short in _act_aliases():
-        if alias.isascii():
+        if alias in _NEEDS_CAPS:  # "IT Act" must be written with a capital IT ("is it act of god" is not it)
+            first, rest = alias.split(" ", 1)
+            matches = [m for m in re.finditer(rf"(?<![A-Za-z0-9]){first.upper()}\s+(?i:{re.escape(rest)})(?![A-Za-z0-9])", text)]
+        elif alias.isascii():
             matches = re.finditer(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", low)
         else:
             matches = re.finditer(re.escape(alias), low)
@@ -182,6 +190,24 @@ def find_section_refs(text: str) -> list[dict]:
         for m in re.finditer(rf"(?<![0-9a-z])(\d{{1,3}}[a-z]{{0,2}})\s*(?:of\s+(?:the\s+)?)?{a}(?![a-z0-9])", low):
             add(m.group(1), short, False)
     return refs[:4]
+
+
+_LOADED: tuple[float, set[str]] = (0.0, set())
+
+
+def loaded_acts() -> set[str]:
+    """Short codes of the Acts that are in the database, e.g. {'BNS'} (checked every 10 minutes)."""
+    global _LOADED
+    if time.time() - _LOADED[0] < 600:
+        return _LOADED[1]
+    try:
+        # Every Act has a section (or article) 1, so one small query lists them all.
+        rows = db().table("law_chunks").select("act").eq("section", "1").limit(500).execute().data or []
+        _LOADED = (time.time(), {r["act"] for r in rows})
+    except Exception as exc:  # noqa: BLE001 - unknown: assume nothing is missing
+        log.warning("Could not list loaded Acts: %s", exc)
+        return set()
+    return _LOADED[1]
 
 
 def section_pieces(keys: list[tuple]) -> dict[tuple, list[dict]]:

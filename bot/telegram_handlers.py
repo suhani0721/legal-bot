@@ -29,7 +29,9 @@ MAX_REMEMBERED_ANSWERS = 300
 
 WELCOME = """👋 <b>Namaste! I am {bot}</b>, a legal research assistant for advocates.
 
-I answer from Indian law books (BNS, BNSS, BSA, IPC, CrPC, CPC, Constitution...) and show the exact sections I used.
+I answer from Indian law books (BNS, BNSS, BSA...) and show the exact sections I used. When the books don't cover a question (case law, recent changes, other Acts), I search trusted legal websites (Supreme Court, India Code, Indian Kanoon...) and give the links.
+
+Every answer says where it comes from: 📚 law books, 🌐 legal websites or 💬 general. Anything I could not confirm in the sources is marked ⚠️.
 
 <b>You can send me:</b>
 ✍️ a question in any Indian language
@@ -43,7 +45,7 @@ Under every answer you get buttons for <b>Word</b>, <b>PDF</b>, <b>voice</b>, <b
 /clear - forget the last document and chat
 /help - examples
 
-🔒 <b>Privacy:</b> questions are processed by AI services (Groq; Google for search). Uploaded documents go only to Groq and are kept in memory for 30 minutes, never saved by this bot.
+🔒 <b>Privacy:</b> questions are processed by AI services (Groq, including its web search; Google for search). Uploaded documents go only to Groq and are kept in memory for 30 minutes, never saved by this bot.
 ⚠️ This is research help, <b>not legal advice</b>. Always verify with the official text."""
 
 HELP = """<b>Examples</b>
@@ -52,6 +54,8 @@ HELP = """<b>Examples</b>
 • धारा 498A में जमानत कैसे मिलती है?
 • Article 21 explain in simple words, send as PDF
 • Bail process flowchart under BNSS
+• Arnesh Kumar v. State of Bihar - what are the arrest guidelines?
+• Latest Supreme Court judgment on Section 138 NI Act
 
 <b>Documents:</b> send a PDF/Word file or a photo (an FIR, notice, order). Add a question as the caption, or send it alone to get a summary + relevant sections. Then keep asking about it for 30 minutes.
 
@@ -99,6 +103,13 @@ async def _reply_html(msg: Message, text: str, markup=None) -> Message:
     except BadRequest:
         plain = html.unescape(re.sub(r"<[^>]+>", "", text))
         return await msg.reply_text(plain, reply_markup=markup)
+
+
+async def _edit_quietly(msg: Message, text: str) -> None:
+    try:
+        await msg.edit_text(text)
+    except Exception:  # noqa: BLE001 - the status message may already be gone
+        pass
 
 
 async def _delete(msg: Message | None) -> None:
@@ -237,11 +248,16 @@ async def _ask(update: Update, context: ContextTypes.DEFAULT_TYPE, question: str
 
     status = await msg.reply_text("🔎 Searching the law books...")
     await context.bot.send_chat_action(msg.chat_id, ChatAction.TYPING)
+    loop = asyncio.get_running_loop()
+
+    def progress(text: str) -> None:  # called from the worker thread while answering
+        asyncio.run_coroutine_threadsafe(_edit_quietly(status, text), loop)
+
     try:
         ans = await asyncio.to_thread(
             brain.answer, question,
             preference=ud.get("lang", "auto"), lang_hint=lang_hint,
-            doc_text=doc["text"] if doc else None, history=ud.get("history"),
+            doc_text=doc["text"] if doc else None, history=ud.get("history"), progress=progress,
         )
     except ai.AIUnavailable as exc:
         log.warning("All AI models busy: %s", exc)
@@ -256,10 +272,13 @@ async def _ask(update: Update, context: ContextTypes.DEFAULT_TYPE, question: str
     answer_id = _remember(ans)
     ud["history"] = (ud.get("history") or [])[-2:] + [brain.Turn(ans.question, ans.text)]
 
-    footer = html.escape(brain.sources_footer(ans.cited))
+    label = f"<i>{html.escape(ans.label)}</i>\n\n"
     body = brain.to_telegram_html(ans.text)
+    footer = brain.sources_footer_html(ans.cited)
     footer = f"{footer}\n" if footer else ""
-    full = f"{body}\n\n{footer}<i>⚠️ AI research help - verify before relying on it in court.</i>"
+    checked = ("<i>⚠️ Parts marked ⚠️ were not found in the sources - check them before relying on them.</i>\n"
+               if ans.problems else "")
+    full = f"{label}{body}\n\n{footer}{checked}<i>⚠️ AI research help - verify before relying on it in court.</i>"
     parts = brain.split_message(full)
     for i, part in enumerate(parts):
         markup = _buttons(answer_id, ans) if i == len(parts) - 1 else None

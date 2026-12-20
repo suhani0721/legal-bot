@@ -6,6 +6,8 @@ Load the law books (PDFs in the books/ folder) into Supabase.
     python scripts/ingest.py --force BNS.pdf # delete and load this book again
 
 Run it on your laptop once, and again whenever you add or update a book.
+Progress is saved after every batch: if Gemini's free daily limit stops it, run the
+same command again the next day and it continues where it stopped.
 """
 import argparse
 import sys
@@ -19,12 +21,20 @@ from bot.book_parser import find_sections, read_pages, to_rows  # noqa: E402
 from bot.library import db  # noqa: E402
 
 EMBED_BATCH = 50
-INSERT_BATCH = 100
 
 
 def already_loaded(book: str) -> int:
     resp = db().table("law_chunks").select("id", count="exact").eq("book", book).limit(1).execute()
     return resp.count or 0
+
+
+def resumable(book: str, rows: list[dict], existing: int) -> bool:
+    """True if the stored pieces are the first part of this book (same text), so we can continue."""
+    if existing > len(rows):
+        return False
+    last = (db().table("law_chunks").select("content").eq("book", book)
+            .order("id", desc=True).limit(1).execute().data or [{}])[0]
+    return last.get("content") == rows[existing - 1]["content"]
 
 
 def preview(book: str, rows: list[dict], pieces) -> None:
@@ -54,24 +64,25 @@ def load_book(path: Path, force: bool, check_only: bool) -> None:
     if existing == len(rows) and not force:
         print(f"   already in the database ({existing} pieces) - skipping. Use --force {book} to reload.")
         return
-    if existing:
-        # Half-loaded earlier, or the book changed: start this book again from zero.
+    if existing and (force or not resumable(book, rows, existing)):
+        # Reload asked for, or the book changed since last time: start this book again from zero.
         print(f"   deleting the old {existing} pieces...")
         db().table("law_chunks").delete().eq("book", book).execute()
+        existing = 0
+    if existing:
+        print(f"   continuing where the last run stopped ({existing}/{len(rows)} pieces already stored)")
 
     print("   creating embeddings (this can take a few minutes because of free limits)...")
-    for start in range(0, len(rows), EMBED_BATCH):
+    for start in range(existing, len(rows), EMBED_BATCH):
         batch = rows[start:start + EMBED_BATCH]
         vectors = ai.embed([r["content"] for r in batch], patient=True)
         for row, vec in zip(batch, vectors):
             row["embedding"] = vec
+        db().table("law_chunks").insert(batch).execute()  # saved now, so a stop loses nothing
         done = min(start + EMBED_BATCH, len(rows))
-        print(f"   embedded {done}/{len(rows)}", end="\r", flush=True)
+        print(f"   stored {done}/{len(rows)}", end="\r", flush=True)
         time.sleep(0.7)  # stay under the free per-minute limit
     print()
-
-    for start in range(0, len(rows), INSERT_BATCH):
-        db().table("law_chunks").insert(rows[start:start + INSERT_BATCH]).execute()
     print(f"   ✅ stored {len(rows)} pieces")
 
 
@@ -99,7 +110,9 @@ def main() -> int:
         try:
             load_book(path, force=path.name in args.force, check_only=args.check)
         except ai.AIUnavailable as exc:
-            print(f"\n   ❌ Gemini embedding failed: {exc}\n   Wait a while (free limit) and run the same command again.")
+            print(f"\n   ⏸  Stopped: {exc}\n   Nothing is lost - everything stored so far is saved."
+                  "\n   Run the same command again later (the daily limit resets around 1:30 PM India time)"
+                  " and it continues where it stopped.")
             return 1
     print("\nAll done." if not args.check else "\nCheck finished. Nothing was uploaded.")
     return 0

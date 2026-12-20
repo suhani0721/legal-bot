@@ -48,6 +48,9 @@ def blocks(md: str) -> list[tuple[str, str]]:
 def source_lines(sources: list[dict]) -> list[str]:
     lines = []
     for i, s in enumerate(sources, 1):
+        if s.get("kind") == "web":  # a web page: title, site, how trusted, link
+            lines.append(f"[{s.get('n', i)}] {s.get('title')} ({s.get('domain')}, {s.get('trust')}) - {s.get('url')}")
+            continue
         where = f"{s.get('act', '')} {s.get('unit', 'Section')} {s.get('section') or ''}".strip()
         heading = f" - {s['heading']}" if s.get("heading") else ""
         page = f", p. {s['page']}" if s.get("page") else ""
@@ -254,6 +257,7 @@ def source_page_png(book: str, page: int | None, find_text: str | None = None) -
 def speech_text(answer: str, limit: int = 1500) -> str:
     """Remove citation numbers and formatting so the voice reads naturally."""
     text = re.sub(r"\[\d+(?:\]\[\d+)*\]", "", answer)
+    text = text.replace("⚠️", "")
     text = text.replace("**", "").replace("#", "")
     text = re.sub(r"^\s*[-*•]\s+", "", text, flags=re.M)
     text = re.sub(r"https?://\S+", "", text)

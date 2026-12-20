@@ -140,3 +140,12 @@ revoke execute on function usage_today() from public, anon, authenticated;
 grant  execute on function hybrid_search(text, vector, int, float, float, int) to service_role;
 grant  execute on function bump_usage(bigint) to service_role;
 grant  execute on function usage_today() to service_role;
+
+-- 11. Recent web search results (also in supabase_web_search.sql, for projects set up earlier)
+create table if not exists web_cache (
+  key         text primary key,                  -- fingerprint of the question
+  query       text,                              -- the question that was searched
+  pages       jsonb not null,                    -- pages found: title, link, site, text
+  created_at  timestamptz not null default now()
+);
+alter table web_cache enable row level security;

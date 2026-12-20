@@ -12,49 +12,254 @@
       "title": "Bharatiya Nyaya Sanhita, 2023",
       "short": "BNS",
       "unit": "Section",
-      "aliases": ["bharatiya nyaya sanhita", "nyaya sanhita", "बीएनएस", "भारतीय न्याय संहिता"]
+      "aliases": [
+        "bharatiya nyaya sanhita",
+        "nyaya sanhita",
+        "बीएनएस",
+        "भारतीय न्याय संहिता"
+      ]
     },
     "BNSS.pdf": {
       "title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
       "short": "BNSS",
       "unit": "Section",
-      "aliases": ["bharatiya nagarik suraksha sanhita", "nagarik suraksha sanhita", "बीएनएसएस", "भारतीय नागरिक सुरक्षा संहिता"]
+      "aliases": [
+        "bharatiya nagarik suraksha sanhita",
+        "nagarik suraksha sanhita",
+        "बीएनएसएस",
+        "भारतीय नागरिक सुरक्षा संहिता"
+      ]
     },
     "BSA.pdf": {
       "title": "Bharatiya Sakshya Adhiniyam, 2023",
       "short": "BSA",
       "unit": "Section",
-      "aliases": ["bharatiya sakshya adhiniyam", "sakshya adhiniyam"]
+      "aliases": [
+        "bharatiya sakshya adhiniyam",
+        "sakshya adhiniyam"
+      ]
     },
     "IPC.pdf": {
       "title": "Indian Penal Code, 1860 (replaced by BNS from 1 July 2024)",
       "short": "IPC",
       "unit": "Section",
-      "aliases": ["indian penal code", "i.p.c", "आईपीसी", "भारतीय दंड संहिता"]
+      "aliases": [
+        "indian penal code",
+        "i.p.c",
+        "आईपीसी",
+        "भारतीय दंड संहिता"
+      ]
     },
     "CrPC.pdf": {
       "title": "Code of Criminal Procedure, 1973 (replaced by BNSS from 1 July 2024)",
       "short": "CrPC",
       "unit": "Section",
-      "aliases": ["code of criminal procedure", "cr.p.c", "cr pc", "सीआरपीसी", "दंड प्रक्रिया संहिता"]
+      "aliases": [
+        "code of criminal procedure",
+        "cr.p.c",
+        "cr pc",
+        "सीआरपीसी",
+        "दंड प्रक्रिया संहिता"
+      ]
     },
     "IEA.pdf": {
       "title": "Indian Evidence Act, 1872 (replaced by BSA from 1 July 2024)",
       "short": "IEA",
       "unit": "Section",
-      "aliases": ["indian evidence act", "evidence act"]
+      "aliases": [
+        "indian evidence act",
+        "evidence act"
+      ]
     },
     "CPC.pdf": {
       "title": "Code of Civil Procedure, 1908",
       "short": "CPC",
       "unit": "Section",
-      "aliases": ["code of civil procedure", "c.p.c"]
+      "aliases": [
+        "code of civil procedure",
+        "c.p.c"
+      ]
     },
     "Constitution.pdf": {
       "title": "Constitution of India",
       "short": "COI",
       "unit": "Article",
-      "aliases": ["constitution of india", "indian constitution", "constitution", "संविधान"]
+      "aliases": [
+        "constitution of india",
+        "indian constitution",
+        "constitution",
+        "संविधान"
+      ]
+    },
+    "NI_Act.pdf": {
+      "title": "Negotiable Instruments Act, 1881",
+      "short": "NI Act",
+      "unit": "Section",
+      "aliases": [
+        "negotiable instruments act",
+        "n.i. act",
+        "ni act",
+        "cheque bounce",
+        "cheque dishonour",
+        "चेक बाउंस"
+      ]
+    },
+    "Contract_Act.pdf": {
+      "title": "Indian Contract Act, 1872",
+      "short": "ICA",
+      "unit": "Section",
+      "aliases": [
+        "indian contract act",
+        "contract act"
+      ]
+    },
+    "HMA.pdf": {
+      "title": "Hindu Marriage Act, 1955",
+      "short": "HMA",
+      "unit": "Section",
+      "aliases": [
+        "hindu marriage act",
+        "हिंदू विवाह अधिनियम"
+      ]
+    },
+    "HSA.pdf": {
+      "title": "Hindu Succession Act, 1956",
+      "short": "HSA",
+      "unit": "Section",
+      "aliases": [
+        "hindu succession act"
+      ]
+    },
+    "DV_Act.pdf": {
+      "title": "Protection of Women from Domestic Violence Act, 2005",
+      "short": "DV Act",
+      "unit": "Section",
+      "aliases": [
+        "domestic violence act",
+        "pwdva",
+        "protection of women from domestic violence act",
+        "घरेलू हिंसा अधिनियम"
+      ]
+    },
+    "Dowry_Act.pdf": {
+      "title": "Dowry Prohibition Act, 1961",
+      "short": "DP Act",
+      "unit": "Section",
+      "aliases": [
+        "dowry prohibition act",
+        "दहेज प्रतिषेध अधिनियम"
+      ]
+    },
+    "POCSO.pdf": {
+      "title": "Protection of Children from Sexual Offences Act, 2012",
+      "short": "POCSO",
+      "unit": "Section",
+      "aliases": [
+        "pocso act",
+        "protection of children from sexual offences act",
+        "पॉक्सो"
+      ]
+    },
+    "NDPS.pdf": {
+      "title": "Narcotic Drugs and Psychotropic Substances Act, 1985",
+      "short": "NDPS",
+      "unit": "Section",
+      "aliases": [
+        "ndps act",
+        "narcotic drugs and psychotropic substances act"
+      ]
+    },
+    "SC_ST_Act.pdf": {
+      "title": "Scheduled Castes and Scheduled Tribes (Prevention of Atrocities) Act, 1989",
+      "short": "SC/ST Act",
+      "unit": "Section",
+      "aliases": [
+        "sc st act",
+        "sc/st act",
+        "atrocities act",
+        "prevention of atrocities act",
+        "एससी एसटी एक्ट"
+      ]
+    },
+    "JJ_Act.pdf": {
+      "title": "Juvenile Justice (Care and Protection of Children) Act, 2015",
+      "short": "JJ Act",
+      "unit": "Section",
+      "aliases": [
+        "juvenile justice act",
+        "jj act"
+      ]
+    },
+    "IT_Act.pdf": {
+      "title": "Information Technology Act, 2000",
+      "short": "IT Act",
+      "unit": "Section",
+      "aliases": [
+        "information technology act",
+        "it act 2000"
+      ]
+    },
+    "MV_Act.pdf": {
+      "title": "Motor Vehicles Act, 1988",
+      "short": "MV Act",
+      "unit": "Section",
+      "aliases": [
+        "motor vehicles act",
+        "motor vehicle act",
+        "m.v. act"
+      ]
+    },
+    "Consumer_Act.pdf": {
+      "title": "Consumer Protection Act, 2019",
+      "short": "CPA",
+      "unit": "Section",
+      "aliases": [
+        "consumer protection act"
+      ]
+    },
+    "TP_Act.pdf": {
+      "title": "Transfer of Property Act, 1882",
+      "short": "TP Act",
+      "unit": "Section",
+      "aliases": [
+        "transfer of property act",
+        "t.p. act"
+      ]
+    },
+    "SR_Act.pdf": {
+      "title": "Specific Relief Act, 1963",
+      "short": "SRA",
+      "unit": "Section",
+      "aliases": [
+        "specific relief act"
+      ]
+    },
+    "Limitation_Act.pdf": {
+      "title": "Limitation Act, 1963",
+      "short": "Limitation Act",
+      "unit": "Section",
+      "aliases": [
+        "limitation act",
+        "law of limitation"
+      ]
+    },
+    "Arbitration_Act.pdf": {
+      "title": "Arbitration and Conciliation Act, 1996",
+      "short": "Arbitration Act",
+      "unit": "Section",
+      "aliases": [
+        "arbitration and conciliation act",
+        "arbitration act"
+      ]
+    },
+    "RTI_Act.pdf": {
+      "title": "Right to Information Act, 2005",
+      "short": "RTI Act",
+      "unit": "Section",
+      "aliases": [
+        "right to information act",
+        "rti act"
+      ]
     }
   }
 }

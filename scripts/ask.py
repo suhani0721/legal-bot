@@ -4,6 +4,7 @@ Good for testing that the library and AI work.
 
     python scripts/ask.py "What is the punishment for murder under BNS?"
     python scripts/ask.py "धारा 103 क्या है?"
+    python scripts/ask.py "Arnesh Kumar v. State of Bihar arrest guidelines"   (searches the web)
 """
 import sys
 from pathlib import Path
@@ -18,10 +19,13 @@ def main() -> int:
         print('Usage: python scripts/ask.py "your question"')
         return 1
     question = " ".join(sys.argv[1:])
-    ans = brain.answer(question)
-    print("\n" + ans.text)
+    ans = brain.answer(question, progress=print)
+    print("\n" + ans.label + "\n")
+    print(ans.text)
     print("\n" + brain.sources_footer(ans.cited))
-    print(f"\n(language: {ans.language}, model: {ans.model})")
+    if ans.problems:
+        print("\n⚠️ Fact-check: " + "; ".join(ans.problems))
+    print(f"\n(route: {ans.route}, language: {ans.language}, model: {ans.model})")
     return 0
 
 
