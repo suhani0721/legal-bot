@@ -1,0 +1,15 @@
+# Exact versions tested together on 20 Dec 2026 with Python 3.11
+python-telegram-bot==22.8
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+groq==1.7.0
+google-genai==3.12.0
+supabase==2.34.3
+pymupdf==2.3
+python-docx==1.2.0
+fpdf2==2.9.0
+uharfbuzz==0.57.0
+pillow==13.0.0
+edge-tts==7.4.2
+python-dotenv==1.2.4
+httpx==0.28.1

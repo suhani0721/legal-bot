@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nyaya Sahayak - Legal research bot for advocates</title>
+  <meta name="description" content="Ask questions about Indian law in your language on Telegram. Answers come from the Bare Acts, with section numbers.">
+  <style>
+    :root { --navy: #1f3a5f; --ink: #1d2433; --muted: #5b6475; --bg: #f6f7fb; --card: #ffffff; --accent: #229ed9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+    header { text-align: center; margin-bottom: 40px; }
+    .logo { font-size: 48px; }
+    h1 { color: var(--navy); font-size: clamp(28px, 5vw, 40px); margin: 8px 0; }
+    .tagline { color: var(--muted); font-size: 18px; margin: 0 auto 28px; max-width: 600px; }
+    .button { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+              padding: 14px 28px; border-radius: 999px; font-size: 18px; box-shadow: 0 4px 14px rgba(34,158,217,.35); }
+    .button:hover { filter: brightness(1.05); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 32px 0; }
+    .card { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .card h3 { margin: 6px 0; color: var(--navy); font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    h2 { color: var(--navy); margin-top: 40px; }
+    ol li { margin-bottom: 8px; }
+    .examples code { display: block; background: #eef2f8; padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 15px; white-space: normal; }
+    .note { background: #fff8e6; border-left: 4px solid #e0a100; padding: 14px 16px; border-radius: 8px; color: #5a4500; font-size: 14px; margin-top: 36px; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">⚖️</div>
+    <h1>Nyaya Sahayak</h1>
+    <p class="tagline">A free Telegram assistant for advocates. Ask about Indian law in your own language and get answers from the Bare Acts, with section numbers.</p>
+    <!-- CHANGE legalquesbot to your bot's username (without @) -->
+    <a class="button" href="https://t.me/legalquesbot">Open in Telegram</a>
+  </header>
+
+  <section class="grid">
+    <div class="card"><div>📚</div><h3>From the law books</h3><p>Answers come from BNS, BNSS, BSA, IPC, CrPC, CPC and the Constitution, with the sections cited.</p></div>
+    <div class="card"><div>🗣️</div><h3>Your language</h3><p>Type or speak in Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Urdu, Punjabi, Odia, Assamese or English.</p></div>
+    <div class="card"><div>📄</div><h3>Send documents</h3><p>Send an FIR, notice or order as a PDF, Word file or photo. Get a summary and the relevant sections.</p></div>
+    <div class="card"><div>📕</div><h3>Get files back</h3><p>Download any answer as Word or PDF, as a flowchart, or as a voice note, and see the exact page of the book.</p></div>
+  </section>
+
+  <h2>How to use</h2>
+  <ol>
+    <li>Tap <b>Open in Telegram</b> and press <b>Start</b>.</li>
+    <li>Type your question, or hold the 🎤 button and speak.</li>
+    <li>Use the buttons under the answer for Word, PDF, voice, flowchart or the book page.</li>
+    <li>Use <b>/language</b> to choose the language for replies.</li>
+  </ol>
+
+  <h2>Try asking</h2>
+  <div class="examples">
+    <code>What is the punishment for murder under BNS?</code>
+    <code>IPC 420 ka naya section kya hai?</code>
+    <code>धारा 498A में जमानत कैसे मिलती है?</code>
+    <code>Explain Article 21 in simple words, send as PDF</code>
+  </div>
+
+  <p class="note">⚠️ Nyaya Sahayak is an AI research assistant, not a lawyer, and its answers are not legal advice. Always check the official text of the law before relying on an answer. Questions are processed by third-party AI services (Groq and Google).</p>
+
+  <footer>Built with free tools: Telegram, Groq, Gemini, Supabase, Render and Vercel.</footer>
+</main>
+</body>
+</html>

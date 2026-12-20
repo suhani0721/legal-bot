@@ -1,0 +1,60 @@
+{
+  "_help": [
+    "One entry for each PDF you put in this books/ folder. The key is the exact file name.",
+    "title   = full name shown to advocates in citations",
+    "short   = short code used in citations and to find 'IPC 302' style questions",
+    "unit    = 'Section' for Acts, 'Article' for the Constitution",
+    "aliases = other names people type for this Act (lower or upper case both fine)",
+    "A PDF that is not listed here still works: its file name is used as the title."
+  ],
+  "books": {
+    "BNS.pdf": {
+      "title": "Bharatiya Nyaya Sanhita, 2023",
+      "short": "BNS",
+      "unit": "Section",
+      "aliases": ["bharatiya nyaya sanhita", "nyaya sanhita", "बीएनएस", "भारतीय न्याय संहिता"]
+    },
+    "BNSS.pdf": {
+      "title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "short": "BNSS",
+      "unit": "Section",
+      "aliases": ["bharatiya nagarik suraksha sanhita", "nagarik suraksha sanhita", "बीएनएसएस", "भारतीय नागरिक सुरक्षा संहिता"]
+    },
+    "BSA.pdf": {
+      "title": "Bharatiya Sakshya Adhiniyam, 2023",
+      "short": "BSA",
+      "unit": "Section",
+      "aliases": ["bharatiya sakshya adhiniyam", "sakshya adhiniyam"]
+    },
+    "IPC.pdf": {
+      "title": "Indian Penal Code, 1860 (replaced by BNS from 1 July 2024)",
+      "short": "IPC",
+      "unit": "Section",
+      "aliases": ["indian penal code", "i.p.c", "आईपीसी", "भारतीय दंड संहिता"]
+    },
+    "CrPC.pdf": {
+      "title": "Code of Criminal Procedure, 1973 (replaced by BNSS from 1 July 2024)",
+      "short": "CrPC",
+      "unit": "Section",
+      "aliases": ["code of criminal procedure", "cr.p.c", "cr pc", "सीआरपीसी", "दंड प्रक्रिया संहिता"]
+    },
+    "IEA.pdf": {
+      "title": "Indian Evidence Act, 1872 (replaced by BSA from 1 July 2024)",
+      "short": "IEA",
+      "unit": "Section",
+      "aliases": ["indian evidence act", "evidence act"]
+    },
+    "CPC.pdf": {
+      "title": "Code of Civil Procedure, 1908",
+      "short": "CPC",
+      "unit": "Section",
+      "aliases": ["code of civil procedure", "c.p.c"]
+    },
+    "Constitution.pdf": {
+      "title": "Constitution of India",
+      "short": "COI",
+      "unit": "Article",
+      "aliases": ["constitution of india", "indian constitution", "constitution", "संविधान"]
+    }
+  }
+}

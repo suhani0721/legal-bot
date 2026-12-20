@@ -1,0 +1,14 @@
+# secrets - never upload
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# previews made by scripts/ingest.py --check
+books/_preview_*.txt
+
+# Mac
+.DS_Store
