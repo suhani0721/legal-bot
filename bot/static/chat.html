@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>{{BOT}} - ask about Indian law</title>
+  <meta name="description" content="Ask about Indian law in your own language, by typing, voice, photo or PDF. Answers show the exact sections and links.">
+  <!-- What WhatsApp shows when the link is shared -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{BOT}} - ask about Indian law">
+  <meta property="og:description" content="Type, speak, or send a photo or PDF in your language. Answers show the exact sections and links.">
+  <meta property="og:url" content="{{URL}}/chat">
+  <meta property="og:image" content="{{URL}}/chat/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="theme-color" content="#1f3a5f">
+  <link rel="manifest" href="/chat/manifest.webmanifest">
+  <link rel="icon" href="/chat/icon-192.png">
+  <link rel="apple-touch-icon" href="/chat/icon-192.png">
+  <link rel="stylesheet" href="/chat/chat.css">
+  <script src="/chat/chat.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="/chat/icon-192.png" alt="" width="34" height="34">
+    <h1>{{BOT}}</h1>
+    <label class="lang"><span class="sr">Reply language</span>
+      <select id="language"><option value="auto">Auto</option></select>
+    </label>
+    <button type="button" id="clear" class="quiet">Clear</button>
+  </header>
+
+  <main id="scroll">
+    <section id="welcome">
+      <h2>Namaste! What do you want to know about the law?</h2>
+      <p>I look in Indian law books first, then trusted legal websites, and show you where every answer comes from.</p>
+      <div id="examples">
+        <button type="button">What is the punishment for murder under BNS?</button>
+        <button type="button">IPC 420 ka naya section kya hai?</button>
+        <button type="button">Arnesh Kumar v. State of Bihar: what are the arrest guidelines?</button>
+        <button type="button">धारा 318 BNS में धोखाधड़ी की सजा क्या है?</button>
+      </div>
+      <p class="small">You can also speak <span aria-hidden="true">🎤</span>, or attach <span aria-hidden="true">📎</span> an FIR, notice or order as a photo, PDF or Word file.</p>
+      <details>
+        <summary>Privacy and limits</summary>
+        <p>Questions are processed by AI services (Groq, including its web search; Google and Tavily for search). Uploaded files go only to Groq, stay in memory for 30 minutes and are never saved. If you tap Helpful or Not helpful, that question and answer are saved so the bot can be improved. This chat stays in this browser tab until you clear or close it.</p>
+        <p>You can ask <span id="limit">20</span> questions a day. This is research help, not legal advice. Always check the official text.</p>
+        <p id="telegram" hidden>Also on Telegram: <a target="_blank" rel="noopener">open the bot</a></p>
+      </details>
+    </section>
+    <div id="log" role="log" aria-live="polite"></div>
+  </main>
+
+  <form id="composer" autocomplete="off">
+    <p id="tip" role="status" hidden></p>
+    <div id="chip" hidden><span id="chip-name"></span><button type="button" id="chip-remove" aria-label="Remove file">✕</button></div>
+    <div class="row" id="typing">
+      <input type="file" id="file" class="sr" tabindex="-1" aria-hidden="true"
+             accept=".pdf,.docx,.txt,image/jpeg,image/png,image/webp,audio/*">
+      <button type="button" id="attach" class="icon" aria-label="Attach a photo, PDF or Word file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12 19.4a5 5 0 0 1-7-7.1l8.4-8.3a3.3 3.3 0 0 1 4.7 4.7l-8.3 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.3"/></svg></button>
+      <textarea id="question" rows="1" maxlength="4000" placeholder="Ask a question" aria-label="Your question" dir="auto"></textarea>
+      <button type="button" id="mic" class="icon" aria-label="Speak your question"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button type="submit" id="send" class="icon main" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+    </div>
+    <div class="row" id="recording" hidden>
+      <span class="dot" aria-hidden="true"></span><span id="timer" role="timer">0:00</span><span class="grow">Speak now</span>
+      <button type="button" id="rec-cancel" class="quiet">Cancel</button>
+      <button type="button" id="rec-send" class="solid">Send</button>
+    </div>
+  </form>
+
+  <dialog id="lock">
+    <form id="code-form" autocomplete="off">
+      <h2>Enter your access code</h2>
+      <p>This chat is for registered advocates. The person who shared the link can give you the code.</p>
+      <input id="code" aria-label="Access code" autocapitalize="characters" required>
+      <p id="code-error" role="alert"></p>
+      <button type="submit" class="solid">Open the chat</button>
+    </form>
+  </dialog>
+  <noscript>Please turn on JavaScript to use this chat.</noscript>
+</body>
+</html>

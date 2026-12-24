@@ -11,7 +11,7 @@ Tables (created by supabase_setup.sql):
 import logging
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from supabase import Client, create_client
 
@@ -261,6 +261,13 @@ def count_question(tg_id: int) -> int:
     """Add one question to today's count and return the new total."""
     resp = db().rpc("bump_usage", {"p_tg_id": tg_id}).execute()
     return int(resp.data or 0)
+
+
+def web_questions_today() -> int:
+    """Questions asked today on the web chat (its visitors have negative ids)."""
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat()  # India time
+    rows = db().table("usage_daily").select("questions").eq("day", today).lt("tg_id", 0).execute().data
+    return sum(r["questions"] for r in rows or [])
 
 
 def save_feedback(tg_id: int, rating: int, question: str, answer: str) -> None:

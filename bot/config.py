@@ -65,6 +65,12 @@ TAVILY_API_KEY = _get("TAVILY_API_KEY")  # optional search (free: 1,000 searches
 WEB_SEARCH_ORDER = _list("WEB_SEARCH_ORDER", "tavily,groq")
 WEB_CACHE_DAYS = int(_get("WEB_CACHE_DAYS", "7") or 7)  # reuse search results for this many days
 
+# ---------- Web chat (the same assistant in a browser, at /chat) ----------
+WEB_CHAT = _yes("WEB_CHAT", "yes")
+WEB_ACCESS_CODE = _get("WEB_ACCESS_CODE") or ACCESS_CODE  # empty = anyone with the link can use it
+# All web visitors together, per day. It keeps enough of Groq's free allowance for Telegram users.
+WEB_DAILY_TOTAL = int(_get("WEB_DAILY_TOTAL", "120") or 120)
+
 # ---------- Server (Render) ----------
 # Render fills in RENDER_EXTERNAL_URL by itself. When it is set, the bot runs as a web
 # server (webhook). When it is empty (your laptop), the bot uses "polling".

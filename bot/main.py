@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from telegram import Update
 from telegram.ext import Application
 
-from . import config, library, telegram_handlers
+from . import config, library, telegram_handlers, webchat
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -65,7 +65,11 @@ def create_web_app(ptb: Application):
         await ptb.stop()
         await ptb.shutdown()
 
-    api = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
+    api = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
+    if config.WEB_CHAT:
+        api.include_router(webchat.create_router(lambda: ptb.bot.username))
+        log.info("Web chat is at %s/chat", config.PUBLIC_URL)
 
     @api.post("/telegram")
     async def telegram(request: Request) -> Response:

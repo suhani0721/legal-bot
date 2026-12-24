@@ -62,6 +62,8 @@ Our bot (Python, running on Render)
 |---|---|
 | `bot/main.py` | Starts the bot (laptop mode or Render mode) |
 | `bot/telegram_handlers.py` | Everything users see: commands, messages, buttons |
+| `bot/webchat.py` | The web chat: the same assistant in a browser, at `/chat` |
+| `bot/static/` | The web chat's page, design, icon and the picture WhatsApp shows for the link |
 | `bot/brain.py` | The answering logic and the instructions given to the AI |
 | `bot/ai.py` | Talks to Groq and Gemini (answers, voice-to-text, photo reading, search vectors) |
 | `bot/web.py` | Searches trusted legal websites when the books don't cover a question |
@@ -479,6 +481,50 @@ Gemini's free plan embeds about 1,000 pieces a day, so load 1–2 Acts a day; if
 
 ---
 
+## Part 15 — Web chat, and sharing it on WhatsApp (free)
+
+The same assistant also works in any browser, at your Render address + `/chat`, for example `https://legal-bot-xxxx.onrender.com/chat`. It takes typing, voice, photos, PDF and Word files, and gives the same answers and downloads as Telegram.
+
+**Why not a bot inside WhatsApp?** Meta's rules (section 4.7 of the [WhatsApp Business Platform terms](https://www.facebook.com/legal/Meta-Terms-for-WhatsApp-Business-Platform)) do not allow services whose main job is AI answers, except in [listed countries](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/ai-providers). India was not on that list in December 2026. Unofficial "WhatsApp bot" tools can get your number banned. So WhatsApp only shares the link, and the chat runs on your own page.
+
+**15.1 Try it on your laptop** (no Telegram needed): run `.venv/bin/python -m bot.webchat`, then open <http://localhost:8099/chat>.
+
+**15.2 Settings** (`.env` on the laptop, **Environment** on Render; all optional):
+
+| Setting | What it does |
+|---|---|
+| `WEB_ACCESS_CODE` | Empty = anyone with the link can use it. Set a code, e.g. `NYAYA2027`, and share `https://your-address/chat#code=NYAYA2027`: the link enters the code by itself. If it is empty, `ACCESS_CODE` is used for the web chat too |
+| `DAILY_QUESTION_LIMIT` | Questions per person per day (20), the same as on Telegram |
+| `WEB_DAILY_TOTAL` | Questions per day for all website visitors together (120), so Telegram users keep some of the free allowance |
+| `WEB_CHAT` | `no` turns the web chat off |
+
+**15.3 Move your number to WhatsApp Business** (free, no card). The same number cannot be on both apps; your normal WhatsApp account becomes the business account.
+1. Back up first: WhatsApp → **Settings** → **Chats** → **Chat backup** → **Back up**.
+2. Install **WhatsApp Business** on the **same phone** and open it.
+3. It offers the number you already use: choose it, and allow it to bring over your chats. ([WhatsApp's own steps](https://faq.whatsapp.com/3059780464322392/))
+4. Don't delete the old WhatsApp app until you see your chats in WhatsApp Business.
+5. Business name: `Nyaya Sahayak`. Skip offers for ads or Meta Verified; those cost money.
+
+**15.4 Add the link** (menu names can differ a little between phones):
+1. **Business profile** → website → your `/chat` link. In the description say it is a free AI research assistant, not a law firm.
+2. **Business tools** → **Greeting message** → turn it on, and paste:
+   ```
+   Namaste! This is Nyaya Sahayak, a free AI research assistant for Indian law.
+
+   Ask your question here (type, speak, or send a photo or PDF):
+   https://YOUR-ADDRESS.onrender.com/chat
+
+   Prefer Telegram? https://t.me/YOUR_BOT_USERNAME
+
+   This is research help, not legal advice.
+   ```
+3. Under **Recipients** choose **Everyone not in address book** (iPhone: **Exclude my contacts**), so friends and family don't get this message.
+4. **Business tools** → **Quick replies**: save the same text as `/law`, to send it to anyone with one tap.
+
+**Put it on the home screen like an app:** open the link in Chrome → **⋮** → **Add to Home screen** (iPhone: Safari → **Share** → **Add to Home Screen**).
+
+---
+
 ## Free limits — what to expect
 
 Free plans change often. These were the published numbers in December 2026:
@@ -494,6 +540,8 @@ Free plans change often. These were the published numbers in December 2026:
 | Supabase | 500 MB database, pauses after 7 days without activity | Thousands of book sections fit; the health check keeps it active |
 
 When every model is out of quota the bot politely says *"The free AI service is busy…"*. If many advocates use it, a paid Groq plan (pay per use, low cost) removes most limits — just change the key.
+
+**Web chat privacy:** the web chat recognises a visitor by a random number in a cookie. It does not know names or phone numbers. The conversation stays in the visitor's browser tab; the bot saves a question and answer only when someone taps 👍 or 👎.
 
 **Privacy:** typed questions go to Groq (answers and web search, through Groq's search partner) and Google (search by meaning). For uploaded documents, web search is sent only short topic keywords with no names or personal details. Uploaded documents and photos go only to Groq, are kept in memory for 30 minutes, and are never saved by the bot. Tell your users this — the `/start` message already does.
 
@@ -512,6 +560,8 @@ When every model is out of quota the bot politely says *"The free AI service is 
 | `ingest.py` shows 429 / RESOURCE_EXHAUSTED | Free per-minute limit. Wait 2 minutes and run it again |
 | Answers say "the loaded books do not cover it" | The book is missing or wasn't loaded. Check `python scripts/check_setup.py` (library count) and the preview files |
 | "I could not find this… searching legal websites did not work" | The free searches were busy or used up for today. Try again in a few minutes, or add a Tavily key (Part 14.2) |
+| Web chat says "Waking up the server" | Render's free server was asleep. Set up UptimeRobot (Part 10) |
+| Web chat can't record voice | The page needs microphone permission, and must be opened in Chrome or Safari, not inside another app |
 | Many ⚠️ marks in an answer | The AI wrote something the sources don't say word-for-word. Check those parts yourself; 👎 the answer so you can review it later |
 | Hindi voice note comes out in Urdu letters | Send `/language` and choose हिन्दी — the bot then tells the speech engine the language |
 | No 🔊 voice for Punjabi, Odia, Assamese | No free voice exists for these yet; text, Word and PDF still work |

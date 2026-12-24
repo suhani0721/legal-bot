@@ -3,6 +3,7 @@ Reading what advocates send: PDF, Word (.docx), text files and photos.
 """
 import io
 import logging
+import zipfile
 
 import pymupdf
 from docx import Document
@@ -13,6 +14,8 @@ log = logging.getLogger(__name__)
 
 MAX_OCR_PAGES = 3          # scanned PDFs: read only the first 3 pages (one vision request)
 MAX_DOC_CHARS = 60_000     # keep at most this much text from any file
+MAX_PIXELS = 40_000_000    # photos up to 40 megapixels
+MAX_UNPACKED = 80 * 1024 * 1024  # a Word file may unpack to at most 80 MB
 
 
 class UnsupportedFile(Exception):
@@ -40,6 +43,11 @@ def read_file(data: bytes, filename: str, mime: str | None) -> tuple[str, str]:
 
 
 def read_photo(data: bytes) -> str:
+    from PIL import Image
+
+    with Image.open(io.BytesIO(data)) as img:  # reads only the size, not the whole picture
+        if img.width * img.height > MAX_PIXELS:
+            raise UnsupportedFile("That photo is too large. Please send a smaller one.")
     return ai.read_images([data])[:MAX_DOC_CHARS]
 
 
@@ -53,7 +61,8 @@ def _read_pdf(data: bytes) -> tuple[str, str]:
             return text[:MAX_DOC_CHARS], f"PDF, {pages} page(s)"
         images = []
         for page in doc.pages(0, min(pages, MAX_OCR_PAGES)):
-            images.append(page.get_pixmap(dpi=150).tobytes("jpeg"))
+            dpi = min(150, int(72 * 2500 / max(page.rect.width, page.rect.height, 1)))  # huge pages: fewer dots
+            images.append(page.get_pixmap(dpi=max(dpi, 10)).tobytes("jpeg"))
         note = f"scanned PDF, read first {len(images)} of {pages} page(s)"
         return ai.read_images(images)[:MAX_DOC_CHARS], note
     finally:
@@ -61,6 +70,9 @@ def _read_pdf(data: bytes) -> tuple[str, str]:
 
 
 def _read_docx(data: bytes) -> str:
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        if sum(i.file_size for i in z.infolist()) > MAX_UNPACKED:
+            raise UnsupportedFile("That Word file is too large. Please send only the key pages.")
     doc = Document(io.BytesIO(data))
     parts = [p.text for p in doc.paragraphs if p.text.strip()]
     for table in doc.tables:
